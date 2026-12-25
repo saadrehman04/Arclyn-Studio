@@ -51,6 +51,7 @@ export function Shot({ tourName, tourUrl, contactHref }: { tourName: string; tou
   const [lit, setLit] = useState(-1);
   const [hover, setHover] = useState(-1);
   const [turned, setTurned] = useState(false);
+  const [waiting, setWaiting] = useState(false);
 
   useEffect(() => {
     const el = root.current;
@@ -82,7 +83,10 @@ export function Shot({ tourName, tourUrl, contactHref }: { tourName: string; tou
     cv.addEventListener('webglcontextlost', onLost);
     cv.addEventListener('webglcontextrestored', onBack);
 
-    const [pull, dive, climb] = ['p1-f4', 'f4-a2', 'a5-r1'].map((name, i) => new Film(films.current[i]!, `${MEDIA}/film/${name}.${frame === 'wide' ? 'w' : 't'}.mp4`, [169, 175, 208][i]));
+    const line = (navigator as Navigator & { connection?: { downlink?: number; saveData?: boolean } }).connection;
+    const light = !!line && (line.saveData || (line.downlink ?? 10) < 6);
+    const cut = frame === 'tall' ? 't' : light ? 'm' : 'w';
+    const [pull, dive, climb] = ['p1-f4', 'f4-a2', 'a5-r1'].map((name, i) => new Film(films.current[i]!, `${MEDIA}/film/${name}.${cut}.mp4`, [169, 175, 208][i]));
 
     // ---- state the loop owns -------------------------------------------------
     let target = 0;
@@ -103,6 +107,9 @@ export function Shot({ tourName, tourUrl, contactHref }: { tourName: string; tou
     let shown = '';
     let stopNow = -2;
     let litNow = -2;
+    let heldAt = 0; // since when the shot has been waiting for a download
+    let told = false;
+    const lostRooms = new Set<RoomId>();
 
     const caps = [...el.querySelectorAll<HTMLElement>('[data-cap]')].map((node) => {
       const [a, b] = node.dataset.cap!.split(' ').map(Number);
@@ -188,6 +195,22 @@ export function Shot({ tourName, tourUrl, contactHref }: { tourName: string; tou
       scene.inside(frame, yaw, pitch, here, move?.to ?? null, ease(t));
     };
 
+    const fetchRoom = (id: RoomId) => {
+      if (!scene || scene.has(id) || lostRooms.has(id)) return;
+      scene.loadRoom(id).then(wake, () => { lostRooms.add(id); wake(); });
+    };
+    const settled = (f: Film) => f.ready || f.failed;
+    /** The furthest point whose pictures have arrived. The shot waits there, then plays on to the scroll position. */
+    const reach = () => {
+      const space = (id: RoomId) => !scene || scene.has(id) || lostRooms.has(id);
+      if (!settled(pull)) return PULL[0];
+      if (!settled(dive)) return DIVE[0];
+      if (!space('a2')) return ROOMS[0];
+      if (!settled(climb)) return CLIMB[0];
+      if (!space('r1')) return CLIMB[1];
+      return LENGTH + 1;
+    };
+
     // ---- one frame ------------------------------------------------------------
     const show = (name: keyof typeof layers) => {
       if (shown === name) return;
@@ -201,22 +224,34 @@ export function Shot({ tourName, tourUrl, contactHref }: { tourName: string; tou
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
       last = now;
       const before = s;
-      if (s < 0 || calm) s = target;
+      const aim = Math.min(target, Math.max(reach(), s));
+      if (s < 0 || calm) s = aim;
       else {
-        s += (target - s) * (1 - Math.exp(-dt * 7.5));
-        if (Math.abs(target - s) < 0.0006) s = target;
+        // never faster than the film can be followed when catching up after a wait
+        const step = (aim - s) * (1 - Math.exp(-dt * 7.5));
+        s += heldAt ? Math.min(step, dt * 2.4) : step;
+        if (Math.abs(aim - s) < 0.0006) s = aim;
       }
+      const short = target - s > 0.25 && aim < target;
+      if (short && !heldAt) heldAt = now;
+      if (heldAt && !short && Math.abs(target - s) < 0.05) heldAt = 0;
+      const tell = short && now - heldAt > 350;
+      if (tell !== told) setWaiting((told = tell));
       const moved = s !== before;
       if (moved) dirty = true;
       const at = (r: readonly [number, number]) => { const v = ramp(s, r[0], r[1]); return calm ? Math.round(v) : v; };
 
       // fetch each part a little ahead of when it is needed
       if (photo) void pull.load();
-      if (s > 0.9) { void dive.load(); void scene?.loadRoom('a2'); }
-      if (s > 3.4) { scene?.sharpen('a2', () => { dirty = true; }); void scene?.loadRoom('a5'); void climb.load(); }
-      if (s > 5.8) void scene?.loadRoom('r1').then(() => { if (s > 7) scene?.sharpen('r1', () => { dirty = true; wake(); }); }, () => {});
+      if (target > 0.1) { // the visitor has set off: one part at a time, so the next one needed gets the whole line
+        if (settled(pull)) { void dive.load(); fetchRoom('a2'); }
+        if (settled(dive)) { void climb.load(); fetchRoom('a5'); }
+        if (settled(climb)) fetchRoom('r1');
+      }
+      if (s > 4.6) scene?.sharpen('a2', () => { dirty = true; wake(); });
+      if (s > 7.2) scene?.sharpen('r1', () => { dirty = true; wake(); });
 
-      let busy = moved || s !== target;
+      let busy = moved || s !== aim || (short && !told);
       if (s < PULL[0] || !pull.ready) {
         show('gl');
         if (scene) {
@@ -452,6 +487,8 @@ export function Shot({ tourName, tourUrl, contactHref }: { tourName: string; tou
           <p>That was four stops. The full tour has eleven, and a guide who talks you round.</p>
           <LaunchTour name={tourName} url={tourUrl} className="t-btn t-btn-paper">Walk it yourself</LaunchTour>
         </div>
+
+        <p className="shot-wait" data-on={waiting || undefined} role="status">{waiting ? 'Loading the next view' : ''}</p>
 
         <nav className="shot-rail" aria-label="Stops in the shot" data-off={stop < 0 || undefined}>
           <span className="shot-track"><span className="shot-car" /></span>

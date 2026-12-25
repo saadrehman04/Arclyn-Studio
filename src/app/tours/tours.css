@@ -156,6 +156,11 @@ html:has(.tours) { scrollbar-color: #9aa8a0 #ecefea; scrollbar-width: thin; }
 .shot-rooms button:hover { border-color: #fff; background: rgba(255, 255, 255, 0.14); }
 .shot-rooms button[aria-pressed='true'] { background: #fff; border-color: #fff; color: var(--ink); }
 
+/* Only seen when scrolling outruns the connection */
+.shot-wait { position: absolute; right: var(--pad); bottom: var(--low); z-index: 7; display: flex; align-items: center; gap: 0.7rem; color: #fff; font-size: 0.9375rem; font-weight: 520; opacity: 0; transition: opacity 0.35s; pointer-events: none; }
+.shot-wait[data-on] { opacity: 1; }
+.shot-wait::before { content: ''; width: 1rem; height: 1rem; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; border-radius: 50%; animation: t-turn 0.8s linear infinite; }
+@keyframes t-turn { to { transform: rotate(1turn); } }
 .shot-rail { --step: 2.75rem; position: absolute; right: var(--pad); top: 50%; z-index: 7; display: grid; padding-right: 1.1rem; margin-top: calc(var(--step) * -2); color: #fff; text-align: right; transition: opacity 0.4s, visibility 0.4s; }
 .shot-rail[data-off] { opacity: 0; visibility: hidden; }
 .shot-rail button { height: var(--step); font-size: 0.9375rem; font-weight: 520; opacity: 0.72; text-shadow: 0 0 14px rgba(9, 17, 14, 0.6); transition: opacity 0.3s; }
@@ -187,7 +192,7 @@ html:has(.tours) { scrollbar-color: #9aa8a0 #ecefea; scrollbar-width: thin; }
 
 /* ---------- line to finished ---------- */
 .t-make { padding-top: clamp(7rem, 15vw, 14rem); }
-.compare { --cut: 50%; position: relative; height: min(56.25vw, 92svh); min-height: 26rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); overflow: hidden; }
+.compare { --cut: 50%; position: relative; background: #dde4de; height: min(56.25vw, 92svh); min-height: 26rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); overflow: hidden; }
 .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
 .compare-top { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
 .compare-line { position: absolute; inset: 0 auto 0 0; width: 100%; transform: translateX(var(--cut)); pointer-events: none; }
@@ -207,7 +212,7 @@ html:has(.tours) { scrollbar-color: #9aa8a0 #ecefea; scrollbar-width: thin; }
 .t-phone { position: absolute; right: 0; bottom: -2.5rem; width: 22.5%; aspect-ratio: 9 / 18.5; overflow: hidden; border: clamp(5px, 0.6vw, 10px) solid var(--ink); border-radius: clamp(1.4rem, 3.2vw, 3.2rem); background: #cfd6d0; box-shadow: 0 0 0 clamp(6px, 0.9vw, 14px) var(--paper); }
 
 /* ---------- close: the opening, turned inside out ---------- */
-.t-next-view { position: relative; height: 100lvh; min-height: 34rem; overflow: hidden; }
+.t-next-view { position: relative; background: linear-gradient(#5d8fca, #c3d8ea 38%, var(--paper) 60%); height: 100lvh; min-height: 34rem; overflow: hidden; }
 .t-tone { position: absolute; inset: 0; pointer-events: none; }
 .t-next-view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .t-next-view .t-display { position: absolute; inset: clamp(5.25rem, 11.5svh, 8.5rem) var(--pad) auto; }
@@ -233,6 +238,7 @@ html:has(.tours) { scrollbar-color: #9aa8a0 #ecefea; scrollbar-width: thin; }
   .t-lead { grid-template-columns: minmax(0, 1fr); }
   .shot-cap { max-width: calc(100% - 2 * var(--pad)); }
   .shot-rail { display: none; }
+  .shot-wait { bottom: auto; top: 5.25rem; }
   .shot-shade { background: linear-gradient(to top, rgba(9, 17, 14, 0.8), rgba(9, 17, 14, 0.42) 26%, transparent 52%), linear-gradient(to bottom, rgba(9, 17, 14, 0.42), transparent 14%); }
   .guide-foot { grid-template-columns: minmax(0, 1fr); }
   .guide-words { justify-self: start; }

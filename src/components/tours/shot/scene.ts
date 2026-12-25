@@ -275,7 +275,7 @@ export class Scene {
     // front, left, right, back, top, bottom as stored; where each sits in a GL cube map
     const to = [gl.TEXTURE_CUBE_MAP_NEGATIVE_Z, gl.TEXTURE_CUBE_MAP_POSITIVE_X, gl.TEXTURE_CUBE_MAP_NEGATIVE_X, gl.TEXTURE_CUBE_MAP_POSITIVE_Z, gl.TEXTURE_CUBE_MAP_POSITIVE_Y, gl.TEXTURE_CUBE_MAP_NEGATIVE_Y];
     for (const [i, img] of faces.entries()) {
-      if (i && img.width > 512) await new Promise(requestAnimationFrame);
+      if (i) await new Promise(requestAnimationFrame);
       gl.bindTexture(gl.TEXTURE_CUBE_MAP, t);
       gl.texSubImage2D(to[i], 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img);
       img.close();

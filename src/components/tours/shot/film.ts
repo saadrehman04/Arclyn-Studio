@@ -8,6 +8,8 @@ const FPS = 30;
  */
 export class Film {
   ready = false;
+  /** could not be fetched, after several tries */
+  failed = false;
   /** true once the first requested frame is on screen */
   shown = false;
   onframe: () => void = () => {};
@@ -22,7 +24,10 @@ export class Film {
   }
 
   load() {
-    return (this.job ??= this.fetch().catch(() => {}));
+    return (this.job ??= this.fetch().catch(() => {
+      this.failed = true;
+      this.onframe();
+    }));
   }
 
   private async fetch() {
@@ -59,6 +64,7 @@ export class Film {
   };
 
   dispose() {
+    this.onframe = () => {};
     this.stop.abort();
     this.el.removeEventListener('seeked', this.landed);
     this.el.removeAttribute('src');

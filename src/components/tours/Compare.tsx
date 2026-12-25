@@ -22,9 +22,12 @@ export function Compare() {
       set(Number(range.value));
     };
     range.addEventListener('input', taken);
-    const seen = new IntersectionObserver(([e]) => {
+    let gone = false;
+    const seen = new IntersectionObserver(async ([e]) => {
       if (!e.isIntersecting) return;
       seen.disconnect();
+      await Promise.allSettled([...el.querySelectorAll('img')].map((img) => img.decode()));
+      if (gone) return;
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const start = performance.now();
       const step = (now: number) => {
@@ -38,6 +41,7 @@ export function Compare() {
     }, { threshold: 0.45 });
     seen.observe(el);
     return () => {
+      gone = true;
       seen.disconnect();
       cancelAnimationFrame(raf);
       range.removeEventListener('input', taken);
