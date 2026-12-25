@@ -74,9 +74,10 @@ export default function AboutPage() {
             />
             <Reveal variant="up" delay={120} className="mt-8 space-y-5 text-base leading-relaxed text-zinc-400 sm:text-lg">
               <p>
-                Founded by <strong className="font-semibold text-white">Saad Rehman</strong> — an AI &amp; ML engineer and
-                full-stack developer with 3+ years building high-scale automation systems and digital products — Arclyn
-                Studio combines developer craftsmanship with automated velocity.
+                Arclyn Studio was founded by <strong className="font-semibold text-white">Saad Rehman</strong>, an AI &amp; ML
+                engineer and full-stack developer with 3+ years building high-scale automation systems and digital products,
+                and co-founded by <strong className="font-semibold text-white">M Abdullah</strong>, an AI automation
+                specialist. The studio combines developer craftsmanship with automated velocity.
               </p>
               <p>
                 Having taught a community of over 150,000 developers across LinkedIn and technical channels, we bring the same

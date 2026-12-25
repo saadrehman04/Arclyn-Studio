@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { gsap } from '@/lib/gsap';
 import { ArrowUpRight, ArrowRight, Mail } from 'lucide-react';
 import { Logo } from '../shared/Logo';
+import { TOURS_URL } from '@/lib/site';
 
 const ARCLYN_WORDMARK = 'Arclyn Studio';
 
@@ -142,6 +143,11 @@ export const Footer: React.FC = () => {
                     <li>
                       <Link href="/work" className="hover:text-white transition-colors">
                         Work
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href={TOURS_URL} className="hover:text-white transition-colors">
+                        Virtual tours
                       </Link>
                     </li>
                     <li>
@@ -350,6 +356,11 @@ export const Footer: React.FC = () => {
                 <li>
                   <Link href="/work" className="hover:text-white transition-colors block py-0.5">
                     Work
+                  </Link>
+                </li>
+                <li>
+                  <Link href={TOURS_URL} className="hover:text-white transition-colors block py-0.5">
+                    Virtual tours
                   </Link>
                 </li>
                 <li>

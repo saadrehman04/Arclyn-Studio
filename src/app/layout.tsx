@@ -1,12 +1,6 @@
 import type { Metadata } from 'next';
 import { Geist, JetBrains_Mono, Inter, Instrument_Serif } from 'next/font/google';
-import 'lenis/dist/lenis.css';
 import './globals.css';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
-import { SmoothScroll } from '@/components/shared/SmoothScroll';
-import { CustomCursor } from '@/components/shared/CustomCursor';
-import { WhatsAppFloatingButton } from '@/components/shared/WhatsAppFloatingButton';
 
 const geist = Geist({
   variable: '--font-geist-raw',
@@ -115,13 +109,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-screen flex flex-col bg-[var(--bg)] text-slate-100 font-sans antialiased selection:bg-violet-500/30 selection:text-white">
-        <SmoothScroll>
-          <CustomCursor />
-          <Navbar />
-          <main className="flex-1 relative z-10">{children}</main>
-          <WhatsAppFloatingButton />
-          <Footer />
-        </SmoothScroll>
+        {children}
       </body>
     </html>
   );

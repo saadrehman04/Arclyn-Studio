@@ -1,0 +1,102 @@
+/* Tours section. Colours are sampled from WAHA ONE itself: limestone, copper screens, the tour's green. */
+.tours {
+  --t-bg: #0b0e0c;
+  --t-panel: #141916;
+  --t-line: rgba(236, 229, 212, 0.14);
+  --t-ink: #f4f0e5;
+  --t-dim: #aeb3a8;
+  --t-green: #0c6b4e;
+  --t-green-hi: #0f7f5d;
+  --t-copper: #df8248;
+  --row: 3.25rem;
+  background: var(--t-bg);
+  color: var(--t-ink);
+}
+.tours ::selection { background: var(--t-copper); color: #0b0e0c; }
+.tours :focus-visible { outline: 2px solid var(--t-copper); outline-offset: 3px; }
+
+.t-display {
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  color: var(--t-ink);
+}
+.t-title {
+  font-weight: 500;
+  font-size: clamp(2rem, 4.2vw, 3.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--t-ink);
+}
+
+/* Layered so Tailwind utilities (hidden, w-full, bg-*) can override it. */
+@layer components {
+  .t-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.25rem;
+    padding: 0 1.6rem;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: background-color 0.25s, border-color 0.25s;
+  }
+  .t-btn-solid { background: var(--t-green); color: var(--t-ink); }
+  .t-btn-solid:hover { background: var(--t-green-hi); }
+  .t-btn-line { border: 1px solid rgba(244, 240, 229, 0.38); color: var(--t-ink); }
+  .t-btn-line:hover { border-color: var(--t-ink); background: rgba(244, 240, 229, 0.08); }
+  .t-btn-sm { height: 2.75rem; padding: 0 1.15rem; font-size: 0.9375rem; }
+}
+
+/* Hero: the camera settles, once. Transform only, so it never touches layout. */
+.t-settle { animation: t-settle 2.4s var(--ease-out) both; transform-origin: 50% 40%; }
+@keyframes t-settle { from { transform: scale(1.07); } to { transform: none; } }
+
+/* Lift panel: one car, moved by transform, behind equal-height rows. */
+.t-lift { position: relative; }
+.t-lift-car {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--row);
+  border-radius: 0.5rem;
+  background: var(--t-ink);
+  transform: translateY(calc(var(--stop) * var(--row)));
+  transition: transform 0.75s var(--ease-in-out);
+}
+.t-lift-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  align-items: center;
+  width: 100%;
+  height: var(--row);
+  padding: 0 0.875rem 0 0.5rem;
+  text-align: left;
+  font-size: 1rem;
+  color: var(--t-dim);
+  transition: color 0.35s;
+}
+.t-lift-stop:hover { color: var(--t-ink); }
+.t-lift-stop[aria-pressed="true"] { color: #0b0e0c; font-weight: 500; }
+.t-lift-floor { text-align: center; font-variant-numeric: tabular-nums; color: var(--t-copper); font-weight: 500; }
+.t-lift-stop[aria-pressed="true"] .t-lift-floor { color: #8a3f12; }
+
+.t-view { transition: opacity 0.6s ease; }
+
+/* Live tour overlay */
+.t-dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #0b0e0c;
+  color: #f4f0e5;
+}
+.t-dialog[open] { display: flex; flex-direction: column; animation: intro-fade 0.3s ease both; }
+.t-dialog::backdrop { background: #0b0e0c; }

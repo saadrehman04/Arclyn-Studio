@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Logo } from '../shared/Logo';
+import { TOURS_URL } from '@/lib/site';
 import { 
   Menu, 
   X, 
@@ -19,6 +20,7 @@ import {
   Layers,
   Sparkles,
   Briefcase,
+  Building2,
   Users,
   Compass,
   Star
@@ -74,6 +76,7 @@ const HOME_SECTIONS = [
 
 const PAGES_LINKS = [
   { title: 'Our Work', href: '/work', desc: 'Complete verified project portfolio', icon: Briefcase },
+  { title: 'Virtual Tours', href: TOURS_URL, desc: 'Walkable buildings for real estate', icon: Building2 },
   { title: 'Testimonials', href: '/testimonials', desc: 'Verified reviews & client success stories', icon: Star },
   { title: 'Industries', href: '/industries', desc: 'Real Estate, Health, Dining, SaaS & more', icon: Compass },
   { title: 'Partner Program', href: '/partner-program', desc: 'Earn 30% of every project you refer', icon: Users },
@@ -81,6 +84,7 @@ const PAGES_LINKS = [
 ];
 
 const SEARCH_ITEMS = [
+  { title: 'Virtual Tours', subtitle: 'WAHA ONE and real estate walkthroughs', href: TOURS_URL, category: 'Tours' },
   { title: 'Testimonials & Reviews', subtitle: 'Verified Client Stories & Ratings', href: '/testimonials', category: 'Reviews' },
   { title: 'Prestige Estates', subtitle: 'Luxury Real Estate Showcase', href: '/work#prestige-estates', category: 'Project' },
   { title: 'Fitusion', subtitle: 'Athletics & Fitness Platform', href: '/work#fitusion', category: 'Project' },
@@ -209,10 +213,12 @@ export const Navbar: React.FC = () => {
               <Logo size="md" />
             </div>
 
-            <nav className="hidden lg:flex items-center relative rounded-full px-5 py-2 backdrop-blur-2xl bg-[#050505]/80 border border-white/10 hover:border-white/20 shadow-[0_0_35px_rgba(255,255,255,0.05),0_12px_40px_rgba(0,0,0,0.6)] hover:shadow-[0_0_55px_rgba(255,255,255,0.1),0_14px_45px_rgba(0,0,0,0.7)] transition-[border-color,box-shadow] duration-300 ease-out group/nav overflow-hidden">
-              {/* Internal Sheen */}
-              <div className="absolute -left-4 -top-8 w-44 h-24 bg-gradient-to-r from-white/10 via-white/5 to-transparent blur-xl pointer-events-none group-hover/nav:scale-125 group-hover/nav:opacity-100 transition-all duration-500" />
-              <div className="absolute top-0 inset-x-8 h-[1px] bg-gradient-to-r from-white/10 via-white/40 to-transparent pointer-events-none" />
+            <nav className="hidden lg:flex items-center relative rounded-full px-5 py-2 backdrop-blur-2xl bg-[#050505]/80 border border-white/10 hover:border-white/20 shadow-[0_0_35px_rgba(255,255,255,0.05),0_12px_40px_rgba(0,0,0,0.6)] hover:shadow-[0_0_55px_rgba(255,255,255,0.1),0_14px_45px_rgba(0,0,0,0.7)] transition-[border-color,box-shadow] duration-300 ease-out group/nav">
+              {/* Internal sheen. Clipped here, not on the nav: clipping the nav hides its dropdowns. */}
+              <div className="absolute inset-0 overflow-hidden rounded-full pointer-events-none">
+                <div className="absolute -left-4 -top-8 w-44 h-24 bg-gradient-to-r from-white/10 via-white/5 to-transparent blur-xl group-hover/nav:scale-125 group-hover/nav:opacity-100 transition-all duration-500" />
+                <div className="absolute top-0 inset-x-8 h-[1px] bg-gradient-to-r from-white/10 via-white/40 to-transparent" />
+              </div>
 
               <div className="flex items-center gap-2 text-sm font-medium relative z-10">
                 

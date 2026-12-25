@@ -11,7 +11,8 @@ interface TeamMember {
   role: string;
   secondaryRole?: string;
   image: string;
-  isLead?: boolean;
+  /** Shown as a pill on the portrait */
+  badge?: string;
 }
 
 const TEAM_MEMBERS: TeamMember[] = [
@@ -20,11 +21,17 @@ const TEAM_MEMBERS: TeamMember[] = [
     role: 'Founder & CEO',
     secondaryRole: 'Senior Developer',
     image: '/images/team/saad-rehman-zoomed.jpg',
-    isLead: true,
+    badge: 'Founder',
+  },
+  {
+    name: 'M Abdullah',
+    role: 'Co-Founder',
+    secondaryRole: 'AI Automation Specialist',
+    image: '/images/team/abdullah.jpg',
+    badge: 'Co-Founder',
   },
   { name: 'Saad Rabbani', role: 'Meta Ads Specialist', image: '/images/team/saad-rabbani-zoomed.jpg' },
   { name: 'Nadeem', role: 'Full Stack AI Engineer', image: '/images/team/nadeem.jpg' },
-  { name: 'Abdullah', role: 'AI Automation Specialist', image: '/images/team/abdullah.jpg' },
 ];
 
 export const TeamSection: React.FC = () => {
@@ -67,10 +74,10 @@ export const TeamSection: React.FC = () => {
                   className="object-cover object-top grayscale transition-[filter,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04] group-hover:grayscale-0"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                {member.isLead && (
+                {member.badge && (
                   <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white sm:left-4 sm:top-4">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    Founder
+                    {member.badge}
                   </span>
                 )}
                 <div className="absolute inset-x-3 bottom-3 sm:inset-x-5 sm:bottom-5">

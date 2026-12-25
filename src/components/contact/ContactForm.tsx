@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { TOUR_SERVICE } from '@/lib/site';
 import { Send, CheckCircle2, AlertCircle, Mail, MessageCircle } from 'lucide-react';
 
 const PROJECT_TYPES = [
@@ -10,6 +11,7 @@ const PROJECT_TYPES = [
   'AI Integration & Automation',
   'Custom Software & SaaS',
   'Cloud Architecture & DevOps',
+  TOUR_SERVICE,
 ];
 
 const TARGET_EMAILS = ['rehmansaad209@gmail.com', 'saadrehman034@gmail.com'];

@@ -1,8 +1,9 @@
 import { MetadataRoute } from 'next';
 import { SERVICES } from '@/data/services';
+import { SITE_URL, TOURS_CANONICAL } from '@/lib/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://arclynstudio.com';
+  const baseUrl = SITE_URL;
 
   const staticRoutes = [
     '',
@@ -27,5 +28,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   }));
 
-  return [...staticRoutes, ...serviceRoutes];
+  const toursRoute = {
+    url: TOURS_CANONICAL,
+    lastModified: new Date(),
+    changeFrequency: 'weekly' as const,
+    priority: 0.9,
+  };
+
+  return [...staticRoutes, toursRoute, ...serviceRoutes];
 }
