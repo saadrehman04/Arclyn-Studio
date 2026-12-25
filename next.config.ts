@@ -4,6 +4,10 @@ import type { NextConfig } from "next";
 const onToursHost = [{ type: "host" as const, value: "tours\\.(?:arclynstudio\\.com|localhost)" }];
 
 const nextConfig: NextConfig = {
+  async headers() {
+    // Tour films and scenes live in versioned folders (/media/<tour>/v1), so a browser can keep them for good.
+    return [{ source: "/media/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+  },
   async rewrites() {
     return {
       // The root of tours.arclynstudio.com is the /tours page.
