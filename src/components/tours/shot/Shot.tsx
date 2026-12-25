@@ -313,11 +313,11 @@ export function Shot({ tourName, tourUrl, contactHref }: { tourName: string; tou
         if (head) head.style.opacity = String(1 - ramp(s, 0.2, 0.46));
         if (veil) veil.style.opacity = String(1 - ramp(s, 0.1, 0.42));
         if (car) car.style.transform = `translate3d(0,${carAt(s) * 100}%,0)`;
-        const tone = scrollY > top + (LENGTH + 0.93) * vh ? 'page' : s < 0.62 ? 'drawing' : 'film';
+        const tone = scrollY > top + (LENGTH + 0.93) * vh ? 'page' : s < 0.83 ? 'drawing' : 'film';
         if (page && page.dataset.tone !== tone) page.dataset.tone = tone;
         const zone = (s > ROOMS[0] + 0.1 && s < CLIMB[0] - 0.1) || s > CLIMB[1] + 0.1 ? 'look' : '';
         if (el.dataset.zone !== zone) el.dataset.zone = zone;
-        const nextStop = s < 0.62 ? -1 : s < 2 ? 0 : s < 4.7 ? 1 : s < 8 ? 2 : 3;
+        const nextStop = s < 0.83 ? -1 : s < 2 ? 0 : s < 4.7 ? 1 : s < 8 ? 2 : 3;
         if (nextStop !== stopNow) setStop((stopNow = nextStop));
         const nextLit = s > 2.72 && s < 3.92 ? clamp(Math.floor(ramp(s, 2.82, 3.72) * APARTMENTS.length), 0, APARTMENTS.length - 1) : -1;
         if (nextLit !== litNow) setLit((litNow = nextLit));
@@ -423,7 +423,7 @@ export function Shot({ tourName, tourUrl, contactHref }: { tourName: string; tou
   const apartment = APARTMENTS[Math.max(0, flatAt)];
 
   return (
-    <section ref={root} className="shot" style={{ height: `calc(${LENGTH + 1} * 100lvh)` }} aria-label={`${tourName}, from drawing to roof garden`}>
+    <section ref={root} className="shot" style={{ height: `calc(${LENGTH + 1} * 100lvh)` }} aria-label={`${tourName}, from model to roof garden`}>
       <div className="shot-stage">
         <div className="shot-head">
           <h1 className="t-display">
@@ -436,7 +436,7 @@ export function Shot({ tourName, tourUrl, contactHref }: { tourName: string; tou
         ))}
         {/* keyed by frame: a lost WebGL context cannot be reused */}
         <canvas key={frame ?? 'none'} ref={canvas} className="shot-gl" data-on="1" hidden={flat} aria-hidden="true" />
-        {flat && <picture className="shot-flat"><source media="(max-aspect-ratio: 82/100)" srcSet={`${MEDIA}/hero.t.flat.webp`} /><img src={`${MEDIA}/hero.w.flat.webp`} alt={`${tourName} in colour, in a street drawn in pen`} /></picture>}
+        {flat && <picture className="shot-flat"><source media="(max-aspect-ratio: 82/100)" srcSet={`${MEDIA}/hero.t.still.webp`} /><img src={`${MEDIA}/hero.w.still.webp`} alt={`${tourName} in colour, in a street still in model form`} /></picture>}
 
         <div className="shot-shade" />
         <div className="shot-veil" />

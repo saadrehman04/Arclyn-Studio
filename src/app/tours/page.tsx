@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
+import { Ask } from '@/components/tours/Ask';
 import { Compare } from '@/components/tours/Compare';
-import { Guide } from '@/components/tours/Guide';
+import { Fits } from '@/components/tours/Fits';
 import { Loop } from '@/components/tours/Loop';
 import { Tone } from '@/components/tours/Tone';
 import { Shot } from '@/components/tours/shot/Shot';
@@ -40,32 +41,26 @@ export default function ToursPage() {
 
   return (
     <>
-      {/* The opening drawing starts downloading with the page, not after the script has run. */}
+      {/* The opening picture starts downloading with the page, not after the script has run. */}
       {HERO.flatMap(([size, media]) =>
-        ['ink.webp', 'mask.webp', 'depth.png', 'color.webp'].map((name) => (
+        ['model.webp', 'mask.webp', 'depth.png', 'color.webp'].map((name) => (
           <link key={size + name} rel="preload" as="fetch" crossOrigin="anonymous" media={media} href={`${MEDIA}/hero.${size}.${name}`} />
         )),
       )}
 
       <Shot tourName={tour.name} tourUrl={tour.url} contactHref={contactHref} />
 
-      <section className="t-say">
-        <h2>
-          {tour.name} doesn’t exist yet. Buyers have a link, eleven places to stand and someone to show them round.
-        </h2>
-      </section>
-
-      <section className="t-voice" aria-labelledby="voice">
+      <section className="t-ask" aria-labelledby="ask">
         <div className="t-lead">
-          <h2 id="voice" className="t-title">Zain shows them round</h2>
-          <p>Zain is an AI voice guide. He introduces each room and answers questions, in English or Urdu. These are his own lines from {tour.name}.</p>
+          <h2 id="ask" className="t-title">Ask the building</h2>
+          <p>{tour.name} is still a proposal, so there is nothing to visit yet. A buyer can still stand in the right spot and see the answer.</p>
         </div>
-        <Guide />
+        <Ask tourName={tour.name} tourUrl={tour.url} />
       </section>
 
       <section className="t-make" aria-labelledby="make">
         <div className="t-lead">
-          <h2 id="make" className="t-title">From line to living room</h2>
+          <h2 id="make" className="t-title">From rough model to living room</h2>
           <p>Drag across the fourth floor.</p>
         </div>
         <Compare />
@@ -86,16 +81,17 @@ export default function ToursPage() {
         </div>
         <div className="t-lead">
           <h2 id="screens" className="t-title">One link, on whatever screen they have</h2>
-          <p>Put it on your site, in an ad, in a WhatsApp message, or on the big screen in your sales office. There is no app to install and no headset to find.</p>
+          <p>Put it on your site, in an ad, in a WhatsApp message, or on the big screen in your sales office. There is no app to install, and no headset needed.</p>
         </div>
+        <Fits />
       </section>
 
       <section className="t-next" aria-labelledby="next">
         <div className="t-next-view">
           <Tone />
           <picture>
-            <source media="(max-aspect-ratio: 82/100)" srcSet={`${MEDIA}/next.t.1080.webp`} />
-            <img src={`${MEDIA}/next.w.1400.webp`} srcSet={`${MEDIA}/next.w.1400.webp 1400w, ${MEDIA}/next.w.2400.webp 2400w`} sizes="max(100vw, 160vh)" alt="The same street in full colour, with the building in the middle left as a line drawing" loading="lazy" decoding="async" />
+            <source media="(max-aspect-ratio: 82/100)" srcSet={`${MEDIA}/close.t.1080.webp`} />
+            <img src={`${MEDIA}/close.w.1400.webp`} srcSet={`${MEDIA}/close.w.1400.webp 1400w, ${MEDIA}/close.w.2400.webp 2400w`} sizes="max(100vw, 160vh)" alt="The same street in full colour, with the building in the middle still a plain model" loading="lazy" decoding="async" />
           </picture>
           <h2 id="next" className="t-display">
             <span>Your building</span> <span>goes here.</span>

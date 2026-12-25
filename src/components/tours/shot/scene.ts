@@ -2,7 +2,8 @@
  * The 3D half of the shot, in plain WebGL2 so the page carries no 3D library.
  *
  * Two pictures share one canvas:
- *  - "drawing": the street view, held as ink + photo + distance. The photo spreads
+ *  - "drawing": the street view, held as model + photo + distance. The model is one
+ *    tone from dark to light, like an unpainted architect's model. The photo spreads
  *    outward from the building through real space, not across the screen.
  *  - "rooms": 360 degree scenes, each pushed out to its true distance, so moving
  *    between two of them is a move through the room and not a cross-fade.
@@ -53,10 +54,20 @@ void main(){
 
 const DRAW_FS = `${HEAD}
 in vec3 vPos; out vec4 o; uniform vec3 uSlice;
-uniform sampler2D uInk, uPhoto, uMask; uniform vec3 uEye;
+uniform sampler2D uModel, uPhoto, uMask; uniform vec3 uEye;
 uniform float uPen, uBuilt, uSpread, uLod;
 float h(vec2 p){ p = fract(p*vec2(.1031,.11369)); p += dot(p, p.yx+19.19); return fract((p.x+p.y)*p.x); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f*=f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+1.),f.x), f.y); }
+const vec3 PAPER = vec3(236., 239., 234.) / 255.;
+// one material, from deep shade to lit stone; the top of the scale is the page itself
+vec3 clay(float t){
+  vec3 c = mix(vec3(27.,39.,33.), vec3(61.,77.,69.), clamp(t/.2, 0., 1.));
+  c = mix(c, vec3(111.,125.,115.), clamp((t-.2)/.22, 0., 1.));
+  c = mix(c, vec3(160.,166.,152.), clamp((t-.42)/.2, 0., 1.));
+  c = mix(c, vec3(201.,197.,181.), clamp((t-.62)/.18, 0., 1.));
+  c = mix(c, vec3(220.,217.,204.), clamp((t-.8)/.1, 0., 1.));
+  return mix(c/255., PAPER, clamp((t-.9)/.1, 0., 1.));
+}
 void main(){
   // read the picture along the true line of sight, so depth edges never bend it
   vec2 vUv = vec2(atan(vPos.x, vPos.y)/uSlice.x*.5 + .5, (uSlice.z - asin(vPos.z/length(vPos)))/(uSlice.z - uSlice.y));
@@ -66,18 +77,23 @@ void main(){
   float grain = n(vUv*vec2(46.,40.))*.55 + n(vUv*vec2(190.,164.))*.45;
   float q = far*.86 + grain*.14;
   float mask = textureLod(uMask, vUv, uLod).r;
-  float pen = smoothstep(q - .08, q + .02, uPen*1.12);
-  float ink = textureLod(uInk, vUv, uLod).r * pen;
+  float pen = smoothstep(far - .34, far + .02, uPen*1.38 - .34); // rises evenly, outward from the building
+  float tone = textureLod(uModel, vUv, uLod).r;
+  tone = mix(1.0, mix(tone, 1.0, smoothstep(.96, .985, tone)), pen);
   float lead = uSpread*1.16 - q;
-  float wash = smoothstep(0.0, .07, lead);
-  float built = mask * smoothstep(0.0, .35, uBuilt*1.35 - grain*.35);
+  float wash = smoothstep(0.0, .1, lead);
+  float built = mask * smoothstep(0.0, .8, uBuilt*1.95 - (P.z/32.0)*.9 - grain*.25); // colour climbs from the street up
   float photo = max(wash, built);
   vec3 c = textureLod(uPhoto, vUv, uLod).rgb;
   // the colour arrives like a wash: pale at its leading edge
-  c = mix(c, vec3(.965,.975,.965), (1.0 - smoothstep(.02, .17, lead)) * .55 * wash * (1.0 - built));
-  vec3 inkC = vec3(.094,.165,.133);
-  float a = max(photo, ink*.86);
-  o = vec4(mix(inkC*ink*.86, c, photo), a);
+  c = mix(c, vec3(.965,.975,.965), (1.0 - smoothstep(.02, .17, lead)) * .22 * wash * (1.0 - built));
+  // lay the model on the page like a print: where it is as light as the paper, the headline shows through
+  vec3 m = clay(tone);
+  // distance takes the warmth out, which also keeps the headline one clean colour where it crosses the hills
+  m = mix(m, PAPER * vec3(.95, 1., .965) * dot(m/PAPER, vec3(.3, .5, .2)), smoothstep(90., 380., length(vPos)) * smoothstep(1.0, .93, tone));
+  vec3 k = 1.0 - m/PAPER;
+  float a = clamp(max(k.r, max(k.g, k.b)), 0.0, 1.0);
+  o = vec4(mix(max(m - PAPER*(1.0 - a), 0.0), c, photo), mix(a, 1.0, photo));
 }`;
 
 const ROOM_VS = `${HEAD}
@@ -163,7 +179,7 @@ export class Scene {
   private room: ReturnType<typeof program>;
   private grid: { vao: WebGLVertexArrayObject; count: number };
   private cube: { vao: WebGLVertexArrayObject; count: number };
-  private sheets: Partial<Record<'ink' | 'photo' | 'mask' | 'depth', WebGLTexture>> = {};
+  private sheets: Partial<Record<'model' | 'photo' | 'mask' | 'depth', WebGLTexture>> = {};
   private rooms = new Map<RoomId, Room>();
   private frame: Frame = 'wide';
   private big: boolean;
@@ -250,18 +266,18 @@ export class Scene {
     return t;
   }
 
-  /** Ink first, so the pen can start; then the photo. */
-  async loadDrawing(frame: Frame, onInk: () => void, onPhoto: () => void) {
+  /** The model first, so the street can start to appear; then the photo. */
+  async loadDrawing(frame: Frame, onModel: () => void, onPhoto: () => void) {
     this.frame = frame;
     const base = `${MEDIA}/hero.${FILE[frame]}`;
-    const [ink, mask, depth, photo] = [picture(`${base}.ink.webp`), picture(`${base}.mask.webp`), picture(`${base}.depth.png`), picture(`${base}.color.webp`)];
+    const [model, mask, depth, photo] = [picture(`${base}.model.webp`), picture(`${base}.mask.webp`), picture(`${base}.depth.png`), picture(`${base}.color.webp`)];
     photo.catch(() => {});
-    const a = await Promise.all([ink, mask, depth]);
+    const a = await Promise.all([model, mask, depth]);
     this.wide = a[0].width;
-    this.sheets.ink = this.flat(a[0], 'grey');
+    this.sheets.model = this.flat(a[0], 'grey');
     this.sheets.mask = this.flat(a[1], 'grey');
     this.sheets.depth = this.flat(a[2], 'grey');
-    onInk();
+    onModel();
     this.sheets.photo = this.flat(await photo, 'colour');
     onPhoto();
   }
@@ -351,13 +367,13 @@ export class Scene {
   drawing(s: DrawingState) {
     const gl = this.gl;
     this.begin();
-    if (!this.sheets.ink) return;
+    if (!this.sheets.model) return;
     const { p, u } = this.draw;
     const [half, low, high] = SLICE[this.frame];
     gl.disable(gl.BLEND);
     gl.useProgram(p);
-    this.bind(0, gl.TEXTURE_2D, this.sheets.ink, u('uInk'));
-    this.bind(1, gl.TEXTURE_2D, this.sheets.photo ?? this.sheets.ink, u('uPhoto'));
+    this.bind(0, gl.TEXTURE_2D, this.sheets.model, u('uModel'));
+    this.bind(1, gl.TEXTURE_2D, this.sheets.photo ?? this.sheets.model, u('uPhoto'));
     this.bind(2, gl.TEXTURE_2D, this.sheets.mask, u('uMask'));
     this.bind(3, gl.TEXTURE_2D, this.sheets.depth, u('uDepth'));
     gl.uniform3f(u('uSlice'), half * RAD, low * RAD, high * RAD);
