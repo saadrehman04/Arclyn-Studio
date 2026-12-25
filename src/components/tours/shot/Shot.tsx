@@ -109,6 +109,7 @@ export function Shot({ tourName, tourUrl, contactHref }: { tourName: string; tou
     let litNow = -2;
     let heldAt = 0; // since when the shot has been waiting for a download
     let told = false;
+    let ahead = false;
     const lostRooms = new Set<RoomId>();
 
     const caps = [...el.querySelectorAll<HTMLElement>('[data-cap]')].map((node) => {
@@ -247,6 +248,10 @@ export function Shot({ tourName, tourUrl, contactHref }: { tourName: string; tou
         if (settled(pull)) { void dive.load(); fetchRoom('a2'); }
         if (settled(dive)) { void climb.load(); fetchRoom('a5'); }
         if (settled(climb)) fetchRoom('r1');
+      }
+      if (!ahead && s > 5.6 && scene?.has('r1')) { // the shot has all it needs: start on the pictures further down
+        ahead = true;
+        page?.querySelectorAll<HTMLImageElement>('img[loading=lazy]').forEach((img) => { img.loading = 'eager'; });
       }
       if (s > 4.6) scene?.sharpen('a2', () => { dirty = true; wake(); });
       if (s > 7.2) scene?.sharpen('r1', () => { dirty = true; wake(); });
